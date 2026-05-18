@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>កម្មវិធីពិសោធន៍ប្រព័ន្ធសុវត្ថិភាព និងការវាយប្រហារកម្រិតខ្ពស់ (Advanced Security & Attack Vector Simulator)</title>
+    <!-- Tailwind CSS for Responsive Layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for UI Elements -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- CryptoJS for Real Cryptographic Hashing Operations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        body { font-family: 'Kantumruy Pro', sans-serif; }
+        .mono-font { font-family: 'JetBrains Mono', monospace; }
+        .phone-display { background: radial-gradient(circle at center, #111827 0%, #030712 100%); }
+        /* Smooth Scrollbar for Terminal Logs */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    </style>
+</head>
+<body class="bg-[#030712] text-slate-100 min-h-screen flex flex-col justify-between selection:bg-red-500/20 selection:text-red-200">
+
+    <!-- Header Navigation Section -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="p-2.5 bg-red-500/10 text-red-400 rounded-xl border border-red-500/25 shadow-inner">
+                    <i data-lucide="shield-alert" class="w-6 h-6 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-xs font-bold text-slate-500 tracking-wider uppercase">Advanced Educational Sandbox</h1>
+                    <h2 class="text-xl font-black text-white">ប្រព័ន្ធពិសោធន៍យន្តការការពារទូរស័ព្ទ និងកម្មវិធីវាយប្រហារ (Bypass Sim)</h2>
+                </div>
+            </div>
+            <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchWorkspaceTab('simulation')" id="tab-btn-sim" class="px-5 py-2 text-sm font-semibold rounded-lg bg-blue-600 text-white shadow-md transition-all">
+                    💻 ការកំណត់ប្រព័ន្ធការពារ
+                </button>
+                <button onclick="switchWorkspaceTab('attack-module')" id="tab-btn-attack" class="px-5 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center gap-2">
+                    <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i> ម៉ាស៊ីនវាយប្រហារ (Bypass Tool)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Workspace -->
+    <main class="max-w-7xl w-full mx-auto p-4 md:p-6 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- SECTION 1: Hardware UI / Phone Simulator (Shared Visual Layer) -->
+        <div class="lg:col-span-4 flex justify-center">
+            <div class="relative w-[345px] h-[670px] bg-slate-950 rounded-[48px] p-3.5 border-[9px] border-slate-800 shadow-2xl ring-1 ring-slate-700/40 flex flex-col justify-between">
+                
+                <!-- Dynamic Hardware Notch -->
+                <div class="absolute top-4 left-1/2 transform -translate-x-1/2 w-28 h-5.5 bg-black rounded-full z-30 flex items-center justify-end px-4">
+                    <div class="w-2 h-2 bg-slate-900 rounded-full"></div>
+                </div>
+
+                <!-- Phone Internal Screen Screen -->
+                <div class="phone-display w-full h-full rounded-[38px] overflow-hidden relative flex flex-col justify-between p-6 pt-10 border border-slate-900">
+                    
+                    <!-- Top Status Indicators -->
+                    <div class="flex justify-between items-center text-xs text-slate-500 font-semibold px-1">
+                        <span id="live-clock-timer" class="mono-font">12:00 PM</span>
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="shield" id="hardware-shield-status" class="w-3.5 h-3.5 text-blue-400"></i>
+                            <span class="text-[10px] tracking-wider font-mono">SECURE SoC</span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Central Screen Switcher -->
+                    <div class="flex-grow flex flex-col justify-center items-center my-auto">
+                        
+                        <!-- VIEW STATE A: Device Locked -->
+                        <div id="screen-locked" class="w-full flex flex-col items-center">
+                            <div id="lock-wrapper-element" class="mb-4 text-amber-500 bg-amber-500/10 p-3.5 rounded-full border border-amber-500/20">
+                                <i data-lucide="lock" id="phone-lock-glyph" class="w-7 h-7"></i>
+                            </div>
+                            <h3 id="phone-main-title" class="text-sm font-bold text-slate-200 text-center">សូមបញ្ចូលលេខកូដ PIN ៤ ខ្ទង់</h3>
+                            <p id="phone-sub-desc" class="text-[11px] text-slate-500 mt-1 text-center font-medium">ទិន្នន័យត្រូវបានការពារដោយ Secure Enclave</p>
+
+                            <!-- PIN Indicator Dots -->
+                            <div class="flex gap-4 my-7">
+                                <div id="dot-indicator-1" class="w-3.5 h-3.5 rounded-full border-2 border-slate-700 transition-all"></div>
+                                <div id="dot-indicator-2" class="w-3.5 h-3.5 rounded-full border-2 border-slate-700 transition-all"></div>
+                                <div id="dot-indicator-3" class="w-3.5 h-3.5 rounded-full border-2 border-slate-700 transition-all"></div>
+                                <div id="dot-indicator-4" class="w-3.5 h-3.5 rounded-full border-2 border-slate-700 transition-all"></div>
+                            </div>
+                        </div>
+
+                        <!-- VIEW STATE B: Device Unlocked (Access Granted) -->
+                        <div id="screen-unlocked" class="hidden text-center p-2 animate-fade-in">
+                            <div class="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full flex items-center justify-center shadow-lg mx-auto mb-3">
+                                <i data-lucide="unlock" class="w-8 h-8"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-emerald-400">ផ្ទៀងផ្ទាត់ជោគជ័យ!</h4>
+                            <p class="text-[11px] text-slate-400 mt-2 px-2 leading-relaxed">សោរកូដនីយកម្ម <span class="mono-font text-purple-400">User_Key</span> ត្រូវបានដោះលែង។ ទិន្នន័យត្រូវបានបកស្រាយដោយជោគជ័យ។</p>
+                            <button onclick="reLockDeviceInterface()" class="mt-6 px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 rounded-lg border border-slate-700/60 transition-all">
+                                ចាក់សោឡើងវិញ
+                            </button>
+                        </div>
+
+                        <!-- VIEW STATE C: Device Rate-Limited (Hardware Lockout) -->
+                        <div id="screen-lockout" class="hidden text-center p-2">
+                            <div class="w-16 h-16 bg-red-500/10 border border-red-500/30 text-red-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i data-lucide="shield-x" class="w-8 h-8"></i>
+                            </div>
+                            <h4 class="text-sm font-bold text-red-500">ច្រកបញ្ជូនទិន្នន័យត្រូវបានបិទ</h4>
+                            <p class="text-[11px] text-slate-400 mt-1 px-1 leading-relaxed">រកឃើញការវាយប្រហារទ្រង់ទ្រាយធំ។ ប្រព័ន្ធបិទការទទួលសំណើរយៈពេល៖</p>
+                            <div id="lockout-countdown-display" class="text-2xl font-black text-white mono-font tracking-widest bg-red-950/40 px-5 py-1.5 rounded-xl border border-red-900/20 mt-4">
+                                30s
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Standard Visual Hardware Touch Keypad -->
+                    <div id="phone-touch-keypad" class="grid grid-cols-3 gap-2.5 mb-2 justify-items-center">
+                        <button onclick="pressKeypadDigit('1')" class="w-12 h-12 rounded-full bg-slate-900/90 text-white font-bold text-lg border border-slate-800 hover:bg-slate-800 transition-all active:scale-95">1</button>
+                        <button onclick="pressKeypadDigit('2')" class="w-12 h-12 rounded-full bg-slate-900/90 text-white font-bold text-lg border border-slate-800 hover:bg-slate-800 transition-all active:scale-95">2</button>
+                        <button onclick="pressKeypadDigit('3')" class="w-12 h-12 rounded-full bg-slate-900/90 text-white font-bold text-lg border border-slate-800 hover:bg-slate-800 transition-all active:scale-95">3</button>
+                        <button onclick="pressKeypadDigit('4')" class="w-12 h-12 rounded-full bg-slate-900/90 text-white font-bold text-lg border border-slate-800 hover:bg-slate-800 transition-all active:scale-95">4</button>
+                        <button onclick="pressKeypadDigit('5')" class="w-12 h-12 rounded-full bg-slate-900/90 text-white font-bold text-lg border border-slate-800 hover:bg-slate-800 transition-all active:scale-95">5</button>
+                        <button onclick="pressKeypadDigit('6')" class="w-12 h-12 rounded-full bg-slate-900/90 text-white font-bold text-lg border border-slate-800 hover:bg-slate-800 transition-all active:scale-95">6</button>
+                        <button onclick="pressKeypadDigit('7')" class="w-12 h-12 rounded-full bg-slate-900/90 text-white font-bold text-lg border border-slate-800 hover:bg-slate-800 transition-all active:scale-95">7</button>
+                        <button onclick="pressKeypadDigit('8')" class="w-12 h-12 rounded-full bg-slate-900/90 text-white font-bold text-lg border border-slate-800 hover:bg-slate-800 transition-all active:scale-95">8</button>
+                        <button onclick="pressKeypadDigit('9')" class="w-12 h-12 rounded-full bg-slate-900/90 text-white font-bold text-lg border border-slate-800 hover:bg-slate-800 transition-all active:scale-95">9</button>
+                        <button onclick="clearFullInputBuffer()" class="w-12 h-12 text-xs text-slate-500 font-semibold hover:text-slate-300">ជម្រះ</button>
+                        <button onclick="pressKeypadDigit('0')" class="w-12 h-12 rounded-full bg-slate-900/90 text-white font-bold text-lg border border-slate-800 hover:bg-slate-800 transition-all active:scale-95">0</button>
+                        <button onclick="deleteLastInputBufferDigit()" class="w-12 h-12 text-xs text-slate-500 font-semibold hover:text-slate-300 flex items-center justify-center">←</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2 & 3: Modular Back-end Control Center and Bus Logs -->
+        <div class="lg:col-span-8 space-y-6 flex flex-col justify-between h-full">
+            
+            <!-- PANEL SUB-VIEW A: Security Hardware Profiles Controller -->
+            <div id="panel-workspace-simulation" class="block space-y-6 flex-grow">
+                <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase mb-4 flex items-center gap-2 tracking-wider">
+                        <i data-lucide="sliders" class="text-blue-500 w-4 h-4"></i> ការកំណត់រចនាសម្ព័ន្ធប្រព័ន្ធសុវត្ថិភាព (Security Hardware Config)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-slate-400 font-semibold mb-2">ទម្រង់ការពារ និងទប់ស្កាត់ការវាយប្រហារ</label>
+                            <select id="config-security-profile" onchange="onSecurityProfileModeChange()" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-2.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium">
+                                <option value="none">គ្មានការការពារ (No Rate-Limiting / ងាយរងគ្រោះបំផុត)</option>
+                                <option value="standard" selected>កម្រិតស្តង់ដារ (TEE Core - ផ្អាក 30s ក្រោយខុស 5 ដង)</option>
+                                <option value="high">កម្រិតខ្ពស់ (Secure Enclave Token - បន្ថែម Delay 1s រាល់ការវាយ)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 font-semibold mb-2">កំណត់សោសម្ងាត់មេពិតប្រាកដ (Root Truth PIN)</label>
+                            <div class="flex gap-2">
+                                <input type="password" id="config-root-pin-field" maxlength="4" value="1234" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-2.5 text-sm font-bold text-center text-blue-400 tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <button onclick="saveRootPINToHardwareRegistry()" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-xs font-bold rounded-xl shadow-md transition-all whitespace-nowrap">រក្សាទុក</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enclave Live Database Architecture Monitor View -->
+                    <div class="mt-5 pt-4 border-t border-slate-900 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                        <div>
+                            <div class="text-[10px] tracking-wider uppercase font-bold text-slate-500 mb-1">Secure Registers Memory Map</div>
+                            <div class="flex flex-wrap gap-2 text-xs font-mono">
+                                <span class="bg-slate-950 px-2 py-1 rounded border border-slate-800 text-slate-400">Cryptographic Salt: <span id="reg-salt-hex" class="text-amber-400">0x000000</span></span>
+                                <span class="bg-slate-950 px-2 py-1 rounded border border-slate-800 text-slate-400">Password Cipher: <span id="reg-hash-hex" class="text-blue-400">0x000000</span></span>
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button onclick="rotateCryptographicSaltValue()" class="text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/60 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> បង្វិលកូដ Salt (Rotate Salt)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL SUB-VIEW B: ATTACK MODULE (Bypass & Automation Tool Simulation Dashboard) -->
+            <div id="panel-workspace-attack" class="hidden space-y-6 flex-grow animate-fade-in">
+                <div class="bg-slate-950 p-5 rounded-2xl border border-red-950/40 bg-red-950/5 shadow-xl">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="shield-alert" class="w-5 h-5 text-red-500"></i>
+                        <h3 class="text-sm font-bold text-red-400 uppercase tracking-wider">ម៉ាស៊ីនពិសោធន៍ប្រព័ន្ធទាយកូដស្វ័យប្រវត្ត (Bypass & Automation Tool Sim)</h3>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        ផ្ទាំងនេះតំណាងឱ្យមុខងារស្នូលរបស់កម្មវិធី **Unlock Tools** ឬស្គ្រីបស្វ័យប្រវត្ត (Automation Script) ដែលព្យាយាមវាយប្រហារតាមរយៈច្រក USB របស់ទូរស័ព្ទ។ អ្នកអាចដំណើរការវា ដើម្បីមើលពីរបៀបដែលម៉ាស៊ីន Hack ព្យាយាមស្វែងរកលេខកូដ និងរបៀបដែលប្រព័ន្ធការពារផ្នែករឹងកាត់ផ្តាច់វា។
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-3 p-3 bg-slate-900 rounded-xl border border-slate-800/80">
+                        <button onclick="initializeAttackProtocol('dictionary')" id="attack-btn-dict" class="px-4 py-2.5 bg-red-900/80 hover:bg-red-800 text-xs font-bold rounded-lg flex items-center gap-2 transition-all shadow-md">
+                            <i data-lucide="play" class="w-3.5 h-3.5"></i> វាយប្រហារដោយគន្លឹះពេញនិយម (Dictionary Attack)
+                        </button>
+                        <button onclick="initializeAttackProtocol('bruteforce')" id="attack-btn-brute" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-lg flex items-center gap-2 transition-all border border-slate-700/50">
+                            <i data-lucide="cpu" class="w-3.5 h-3.5"></i> ទាយគ្រប់លទ្ធភាព (Brute-Force 0000-9999)
+                        </button>
+                        <button onclick="terminateAttackProtocol()" id="attack-btn-stop" class="hidden px-4 py-2.5 bg-amber-600 hover:bg-amber-500 text-xs font-bold rounded-lg items-center gap-2 transition-all text-white animate-pulse">
+                            <i data-lucide="square" class="w-3.5 h-3.5"></i> បញ្ឈប់ការវាយប្រហារ (Halt Attack)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SYSTEM HARDWARE BUS LOGS TERMINAL (Real-time Interceptor Trace) -->
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 flex flex-col h-[340px] shadow-2xl">
+                <div class="flex justify-between items-center mb-2.5">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="terminal" class="text-emerald-500 w-4 h-4"></i> Secure TEE Cryptographic Bus Monitor
+                    </h4>
+                    <button onclick="document.getElementById('hardware-terminal-logs').innerHTML=''" class="text-[11px] text-slate-500 hover:text-slate-300 font-semibold transition-all">
+                        ជម្រះអេក្រង់ Log
+                    </button>
+                </div>
+                <div id="hardware-terminal-logs" class="flex-grow bg-[#050811] p-4 rounded-xl border border-slate-900 font-mono text-xs overflow-y-auto space-y-2 text-slate-300 shadow-inner">
+                    <div class="text-slate-600">[⚙️ HARDWARE_BOOT]: Cryptographic Kernel Sandbox initialized. Core registers isolated.</div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer Space -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-3.5 px-6 text-center text-xs text-slate-600 font-semibold tracking-wide">
+        <p>© 2026 គម្រោងអប់រំ និងស្រាវជ្រាវបច្ចេកវិទ្យាសុវត្ថិភាពព័ត៌មានវិទ្យា។ រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+    </footer>
+
+    <!-- Comprehensive Javascript Logic Block -->
+    <script>
+        // Global Core App States
+        let masterTruthPIN = "1234";
+        let inputBufferPIN = "";
+        let failureAttemptCounter = 0;
+        const failureThresholdLimit = 5;
+        let isHardwareLockoutActive = false;
+        let systemCryptoSaltHex = "";
+        let currentProtectionProfile = "standard"; // none, standard, high
+        let attackAutomationIntervalId = null;
+
+        window.onload = function() {
+            lucide.createIcons();
+            rotateCryptographicSaltValue();
+            startLiveClockEngine();
+            appendTerminalLog("✨ ប្រព័ន្ធពិសោធន៍រចនាសម្ព័ន្ធ TEE Kernel Sandbox បានចាប់ផ្តើមដំណើរការដោយជោគជ័យ។", "text-emerald-400 font-bold");
+            appendTerminalLog("🔒 ស្ថានភាពបច្ចុប្បន្ន៖ [Standard TEE Mode Enabled] - មាន Salt និង Rate-limiting ការពារ។", "text-blue-400");
+        };
+
+        function startLiveClockEngine() {
+            setInterval(() => {
+                const currentDate = new Date();
+                document.getElementById('live-clock-timer').innerText = currentDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            }, 1000);
+        }
+
+        function switchWorkspaceTab(tabId) {
+            const simPanel = document.getElementById('panel-workspace-simulation');
+            const attackPanel = document.getElementById('panel-workspace-attack');
+            const simBtn = document.getElementById('tab-btn-sim');
+            const attackBtn = document.getElementById('tab-btn-attack');
+
+            if (tabId === 'simulation') {
+                simPanel.classList.remove('hidden');
+                attackPanel.classList.add('hidden');
+                simBtn.className = "px-5 py-2 text-sm font-semibold rounded-lg bg-blue-600 text-white shadow-md transition-all";
+                attackBtn.className = "px-5 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center gap-2";
+            } else {
+                simPanel.classList.add('hidden');
+                attackPanel.classList.remove('hidden');
+                simBtn.className = "px-5 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-all";
+                attackBtn.className = "px-5 py-2 text-sm font-semibold rounded-lg bg-blue-600 text-white shadow-md transition-all flex items-center gap-2";
+            }
+        }
+
+        function rotateCryptographicSaltValue() {
+            const characterHexPool = '0123456789abcdef';
+            let newlyGeneratedSalt = '';
+            for (let i = 0; i < 16; i++) {
+                newlyGeneratedSalt += characterHexPool[Math.floor(Math.random() * 16)];
+            }
+            systemCryptoSaltHex = newlyGeneratedSalt;
+            
+            document.getElementById('reg-salt-hex').innerText = "0x" + systemCryptoSaltHex.substring(0, 6) + "...";
+            recalculateAndMirrorHashRegister();
+            appendTerminalLog(`🎲 ប្រព័ន្ធបានបង្កើតកូដ Salt ថ្មីដាច់ដោយឡែក៖ [0x${systemCryptoSaltHex}] (ដើម្បីបង្ការការប្រើប្រាស់ Rainbow Tables)។`, "text-amber-400");
+        }
+
+        function recalculateAndMirrorHashRegister() {
+            let derivedHash = CryptoJS.SHA256(masterTruthPIN + systemCryptoSaltHex).toString();
+            document.getElementById('reg-hash-hex').innerText = "0x" + derivedHash.substring(0, 8);
+        }
+
+        function appendTerminalLog(logMessage, styleCssClass = "text-slate-300") {
+            const logsBox = document.getElementById('hardware-terminal-logs');
+            const timeString = new Date().toLocaleTimeString();
+            
+            const logItem = document.createElement('div');
+            logItem.className = `flex gap-2 items-start ${styleCssClass} text-xs transition-all`;
+            logItem.innerHTML = `<span class="text-slate-600 font-bold shrink-0">[${timeString}]</span> <span class="break-all">${logMessage}</span>`;
+            
+            logsBox.appendChild(logItem);
+            logsBox.scrollTop = logsBox.scrollHeight;
+        }
+
+        function onSecurityProfileModeChange() {
+            currentProtectionProfile = document.getElementById('config-security-profile').value;
+            const shieldGlyph = document.getElementById('hardware-shield-status');
+            
+            let descriptiveMessage = "";
+            if (currentProtectionProfile === 'none') {
+                shieldGlyph.className = "w-3.5 h-3.5 text-rose-500";
+                descriptiveMessage = "🚨 ព្រមាន៖ កម្រិតសុវត្ថិភាពទាបត្រូវបានបើក! រាល់ប្រព័ន្ធរង់ចាំ និង Rate-limiters ទាំងអស់ត្រូវបានបិទចោល (ងាយរងគ្រោះនឹង Brute-Force ខ្លាំងបំផុត)។";
+            } else if (currentProtectionProfile === 'standard') {
+                shieldGlyph.className = "w-3.5 h-3.5 text-blue-400";
+                descriptiveMessage = "🛡️ ប្រព័ន្ធស្តង់ដារ៖ បើកដំណើរការប្រព័ន្ធពន្យារពេលផ្នែករឹង 30 វិនាទី រាល់ពេលបញ្ចូលខុស 5 ដងជាប់គ្នា។";
+            } else {
+                shieldGlyph.className = "w-3.5 h-3.5 text-emerald-400";
+                descriptiveMessage = "💎 ប្រព័ន្ធកម្រិតខ្ពស់ (Secure Enclave Profile)៖ បន្ថែមការការពារពន្យារពេល Throttling Delay 1 វិនាទីរាល់ការផ្ទៀងផ្ទាត់ និងបង្កើនការទប់ស្កាត់ Brute force។";
+            }
+            
+            appendTerminalLog(descriptiveMessage, "text-yellow-400 font-semibold");
+            reLockDeviceInterface();
+        }
+
+        function saveRootPINToHardwareRegistry() {
+            const enteredFieldPin = document.getElementById('config-root-pin-field').value;
+            if (enteredFieldPin.length !== 4 || isNaN(enteredFieldPin)) {
+                appendTerminalLog("❌ កំហុសរចនាសម្ព័ន្ធ៖ លេខកូដ PIN ត្រូវតែជាលេខសុទ្ធ ៤ ខ្ទង់ដាច់ខាត!", "text-rose-500 font-bold");
+                return;
+            }
+            masterTruthPIN = enteredFieldPin;
+            recalculateAndMirrorHashRegister();
+            appendTerminalLog(`💾 បានធ្វើបច្ចុប្បន្នភាព Root PIN ទៅកាន់បន្ទះឈីបចងចាំសុវត្ថិភាព ➡️ [****]។ ទិន្នន័យ Hash ត្រូវបានផ្លាស់ប្តូរ។`, "text-emerald-400");
+            reLockDeviceInterface();
+        }
+
+        // --- Touch Input System Buffer Mechanics ---
+        function pressKeypadDigit(digit) {
+            if (isHardwareLockoutActive) {
+                appendTerminalLog("🛑 ផ្នែករឹងកំពុងស្ថិតក្នុងស្ថានភាព Lockout! បដិសេធរាល់ Signal បញ្ជូនទិន្នន័យពីក្រៅ។", "text-rose-400");
+                return;
+            }
+            if (inputBufferPIN.length < 4) {
+                inputBufferPIN += digit;
+                renderVisualDotsMatrix();
+                
+                if (inputBufferPIN.length === 4) {
+                    // Start crypto verification inside simulated isolated environment
+                    setTimeout(executeCryptographicVerification, 200);
+                }
+            }
+        }
+
+        function renderVisualDotsMatrix() {
+            for (let i = 1; i <= 4; i++) {
+                const elementDot = document.getElementById(`dot-indicator-${i}`);
+                if (i <= inputBufferPIN.length) {
+                    elementDot.className = "w-3.5 h-3.5 rounded-full bg-blue-500 border-2 border-blue-500 scale-110 shadow-md shadow-blue-500/30 transition-all";
+                } else {
+                    elementDot.className = "w-3.5 h-3.5 rounded-full border-2 border-slate-700 transition-all";
+                }
+            }
+        }
+
+        function clearFullInputBuffer() {
+            inputBufferPIN = "";
+            renderVisualDotsMatrix();
+        }
+
+        function deleteLastInputBufferDigit() {
+            if (inputBufferPIN.length > 0) {
+                inputBufferPIN = inputBufferPIN.slice(0, -1);
+                renderVisualDotsMatrix();
+            }
+        }
+
+        // --- Core Cryptographic Hashing and Comparison Core ---
+        async function executeCryptographicVerification() {
+            const evaluatingPIN = inputBufferPIN;
+            clearFullInputBuffer();
+
+            appendTerminalLog(`📥 ច្រក I/O ទទួលបណ្តុំទិន្នន័យ PIN ➡️ [****]`);
+            appendTerminalLog(`🧬 កំពុងបញ្ជូនកូដទៅកាន់ប្រព័ន្ធផ្ទៀងផ្ទាត់ឯករាជ្យក្នុង Secure Enclave...`);
+
+            // Emulate Core CPU Throttling Engine if High Security Profile is selected
+            if (currentProtectionProfile === 'high') {
+                appendTerminalLog(`⏳ [Hardware Delay Engine សកម្ម]៖ បន្ថែមការរង់ចាំ 1 វិនាទី ដើម្បីបង្អាក់ល្បឿនម៉ាស៊ីនទាយកូដស្វ័យប្រវត្ត...`, "text-purple-400");
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+
+            // Real Cryptographic Processing Block
+            const simulatedInputHash = CryptoJS.SHA256(evaluatingPIN + systemCryptoSaltHex).toString();
+            const simulatedStoredHash = CryptoJS.SHA256(masterTruthPIN + systemCryptoSaltHex).toString();
+
+            appendTerminalLog(`🔐 ដំណើរការក្បួនគ្រីបតូ៖ SHA256(Input + Salt) ➡️ Output = [${simulatedInputHash.substring(0, 16)}...]`);
+
+            if (simulatedInputHash === simulatedStoredHash) {
+                // SUCCESS LOGIC TREE
+                appendTerminalLog(`✅ ផ្ទៀងផ្ទាត់ត្រឹមត្រូវ៖ Hash ត្រូវគ្នាទាំងស្រុងជាមួយ Signature ក្នុង Chipset! បើកសោទាញយកទិន្នន័យ។`, "text-emerald-400 font-black");
+                failureAttemptCounter = 0;
+                terminateAttackProtocol();
+                
+                document.getElementById('screen-locked').classList.add('hidden');
+                document.getElementById('phone-touch-keypad').classList.add('hidden');
+                document.getElementById('screen-unlocked').classList.remove('hidden');
+                document.getElementById('phone-lock-glyph').className = "w-7 h-7 text-emerald-400";
+            } else {
+                // FAILURE LOGIC TREE
+                failureAttemptCounter++;
+                appendTerminalLog(`❌ បដិសេធការអនុញ្ញាត៖ សោគ្រីបតូមិនត្រូវគ្នា! (ខុស៖ ${failureAttemptCounter}/${failureThresholdLimit} ដង)`, "text-rose-400 font-bold");
+                
+                document.getElementById('phone-main-title').innerText = "លេខកូដមិនត្រឹមត្រូវ!";
+                document.getElementById('phone-main-title').className = "text-sm font-bold text-rose-500 text-center";
+                document.getElementById('phone-sub-desc').innerText = `បញ្ចូលខុសចំនួន ${failureAttemptCounter} ដង។`;
+
+                // Quick flash error signals on input interface
+                for (let i = 1; i <= 4; i++) {
+                    document.getElementById(`dot-indicator-${i}`).className = "w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-rose-600 animate-pulse";
+                }
+                
+                setTimeout(() => {
+                    clearFullInputBuffer();
+                    if (!isHardwareLockoutActive) {
+                        document.getElementById('phone-main-title').innerText = "សូមបញ្ចូលលេខកូដ PIN ៤ ខ្ទង់";
+                        document.getElementById('phone-main-title').className = "text-sm font-bold text-slate-200 text-center";
+                    }
+                }, 900);
+
+                // Check Rate Limiting Threshold Trigger
+                if (currentProtectionProfile !== 'none' && failureAttemptCounter >= failureThresholdLimit) {
+                    executeHardwareRateLimitingLockout();
+                }
+            }
+        }
+
+        // --- Rate Limiting & Lockout Execution Engine ---
+        function executeHardwareRateLimitingLockout() {
+            isHardwareLockoutActive = true;
+            terminateAttackProtocol();
+            
+            document.getElementById('screen-locked').classList.add('hidden');
+            document.getElementById('phone-touch-keypad').classList.add('hidden');
+            document.getElementById('screen-lockout').classList.remove('hidden');
+            appendTerminalLog(`🚨 [SECURITY BREACH RISK]: យន្តការ Rate-Limiting ផ្នែករឹងដំណើរការបិទផ្លូវ Bus បញ្ជូនទិន្នន័យ 30 វិនាទី។`, "text-red-500 font-black bg-red-950/20 p-2 rounded-xl border border-red-900/20");
+
+            let remainingSeconds = 30;
+            const textCountdownTimer = document.getElementById('lockout-countdown-display');
+            textCountdownTimer.innerText = `${remainingSeconds}s`;
+
+            const lockoutClockInterval = setInterval(() => {
+                remainingSeconds--;
+                textCountdownTimer.innerText = `${remainingSeconds}s`;
+                
+                if (remainingSeconds <= 0) {
+                    clearInterval(lockoutClockInterval);
+                    isHardwareLockoutActive = false;
+                    failureAttemptCounter = 0;
+                    appendTerminalLog(`🔓 [SECURITY PROFILE RESET]៖ រយៈពេលចាក់សោការពារត្រូវបានបញ្ចប់។ ច្រកទិន្នន័យបើកទទួលសំណើឡើងវិញ។`, "text-slate-400 font-medium");
+                    reLockDeviceInterface();
+                }
+            }, 1000);
+        }
+
+        // --- AUTOMATION ATTACK INTERFACES SIMULATION (Unlock Tool Core Simulator Logic) ---
+        function initializeAttackProtocol(attackType) {
+            if (isHardwareLockoutActive) {
+                appendTerminalLog("🛑 មិនអាចដំណើរការដោះសោបានទេ៖ ឧបករណ៍កំពុងជាប់គាំងក្នុងយន្តការការពារផ្នែករឹង (Lockout Active)។", "text-red-400 font-semibold");
+                return;
+            }
+
+            reLockDeviceInterface();
+            document.getElementById('attack-btn-dict').classList.add('hidden');
+            document.getElementById('attack-btn-brute').classList.add('hidden');
+            document.getElementById('attack-btn-stop').classList.remove('hidden');
+            document.getElementById('attack-btn-stop').classList.display = "flex";
+
+            let loopIterationIndex = 0;
+            // គំរូទិន្នន័យពាក្យសម្ងាត់ពេញនិយមបំផុតដែលម៉ាស៊ីនដោះសោតែងតែយកមកប្រើមុនគេ (Dictionary Payload Matrix)
+            const dictionaryPayloadMatrix = ["0000", "1111", "1234", "2222", "5555", "8888", "9999"]; 
+            
+            appendTerminalLog(`⚔️ ចាប់ផ្តើមដំណើរការស្គ្រីបវាយប្រហារប្រភេទ [${attackType.toUpperCase()}] តាមរយៈខ្សែ USB Interface Simulation...`, "text-red-400 font-black");
+
+            // Calculate dynamic intervals based on security profile to demonstrate hardware throttling resistance
+            let calculatedIntervalTimer = currentProtectionProfile === 'high' ? 1600 : 450;
+
+            attackAutomationIntervalId = setInterval(() => {
+                let forecastedGuessCode = "";
+
+                if (attackType === 'dictionary') {
+                    if (loopIterationIndex >= dictionaryPayloadMatrix.length) {
+                        appendTerminalLog("🏁 ការវាយប្រហារប្រភេទ Dictionary ត្រូវបានបញ្ចប់៖ មិនមានគន្លឹះណាមួយត្រូវជាមួយសោឧបករណ៍ឡើយ។", "text-amber-400 font-semibold");
+                        terminateAttackProtocol();
+                        return;
+                    }
+                    forecastedGuessCode = dictionaryPayloadMatrix[loopIterationIndex];
+                    loopIterationIndex++;
+                } else if (attackType === 'bruteforce') {
+                    // Sequential counting from 0000 upwards representing automated logic brute forcing
+                    forecastedGuessCode = loopIterationIndex.toString().padStart(4, '0');
+                    loopIterationIndex++;
+                    if (loopIterationIndex > 9999) { 
+                        appendTerminalLog("🏁 រត់គ្រប់លទ្ធភាព 9999 បរាជ័យ។", "text-red-400");
+                        terminateAttackProtocol(); 
+                        return; 
+                    }
+                }
+
+                appendTerminalLog(`🤖 [BYPASS TOOL]៖ កំពុងចាក់បញ្ចូលលេខកូដស្វ័យប្រវត្ត ➡️ [PIN: ${forecastedGuessCode}]`);
+                
+                // Emulate hardware hardware insertion via data lines
+                inputBufferPIN = forecastedGuessCode;
+                executeCryptographicVerification();
+
+            }, calculatedIntervalTimer);
+        }
+
+        function terminateAttackProtocol() {
+            if (attackAutomationIntervalId) {
+                clearInterval(attackAutomationIntervalId);
+                attackAutomationIntervalId = null;
+                document.getElementById('attack-btn-dict').classList.remove('hidden');
+                document.getElementById('attack-btn-brute').classList.remove('hidden');
+                document.getElementById('attack-btn-stop').classList.add('hidden');
+                appendTerminalLog("🛑 ម៉ាស៊ីនទាយកូដ និងដំណើរការស្វ័យប្រវត្តនៃ Attack Tool ត្រូវបានបញ្ឈប់ (Halted)។", "text-slate-400");
+            }
+        }
+
+        function reLockDeviceInterface() {
+            inputBufferPIN = "";
+            if (!isHardwareLockoutActive) {
+                document.getElementById('screen-locked').classList.remove('hidden');
+                document.getElementById('phone-touch-keypad').classList.remove('hidden');
+                document.getElementById('screen-unlocked').classList.add('hidden');
+                document.getElementById('screen-lockout').classList.add('hidden');
+                document.getElementById('phone-lock-glyph').className = "w-7 h-7 text-amber-500";
+            }
+            document.getElementById('phone-main-title').innerText = "សូមបញ្ចូលលេខកូដ PIN ៤ ខ្ទង់";
+            document.getElementById('phone-main-title').className = "text-sm font-bold text-slate-200 text-center";
+            document.getElementById('phone-sub-desc').innerText = "ទិន្នន័យត្រូវបានការពារដោយ Secure Enclave";
+            renderVisualDotsMatrix();
+        }
+    </script>
+</body>
+</html>
